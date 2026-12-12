@@ -19,10 +19,14 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  const authHeader = request.headers.get("authorization");
+  const bearerToken = authHeader?.startsWith("Bearer ")
+    ? authHeader.slice(7).trim()
+    : undefined;
   const sessionCookie = request.cookies.get(COOKIE_NAME)?.value;
-  const isAuthenticated = sessionCookie
-    ? await verifySessionToken(sessionCookie)
-    : false;
+  const token = bearerToken || sessionCookie;
+
+  const isAuthenticated = token ? await verifySessionToken(token) : false;
 
   // If visiting /login while already authenticated, redirect to /
   if (pathname === "/login") {

@@ -24,7 +24,12 @@ export async function POST(request: Request) {
 
     const token = await createSessionToken();
 
-    const response = NextResponse.json({ success: true, message: "Authenticated successfully" });
+    const response = NextResponse.json({
+      success: true,
+      message: "Authenticated successfully",
+      token,
+      tokenType: "Bearer",
+    });
 
     // Set HTTP-only secure cookie for 30 days
     response.cookies.set(COOKIE_NAME, token, {
