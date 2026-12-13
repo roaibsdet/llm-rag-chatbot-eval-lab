@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getLLMProvider, type LLMMessage } from "@/lib/llm";
-import { getSystemPrompt } from "@/lib/promptBuilder";
+import { buildSystemPromptWithContext } from "@/lib/promptBuilder";
+import { retrieveContext, type RetrievedChunk } from "@/lib/rag";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,6 +11,8 @@ interface ChatRequestBody {
   temperature?: number;
   max_tokens?: number;
   stream?: boolean;
+  topK?: number;
+  minScore?: number;
 }
 
 const DEFAULT_STOP_SEQUENCES = ["\nUser:", "\nAssistant:", "[INST]", "</s>"];
@@ -17,7 +20,14 @@ const DEFAULT_STOP_SEQUENCES = ["\nUser:", "\nAssistant:", "[INST]", "</s>"];
 export async function POST(request: Request) {
   try {
     const body: ChatRequestBody = await request.json();
-    const { messages, temperature, max_tokens, stream = true } = body;
+    const {
+      messages,
+      temperature,
+      max_tokens,
+      stream = true,
+      topK,
+      minScore,
+    } = body;
 
     if (!messages || !Array.isArray(messages)) {
       return NextResponse.json(
@@ -26,11 +36,23 @@ export async function POST(request: Request) {
       );
     }
 
-    // Build messages using the canonical system prompt from app/prompts/system_prompt.md
+    // Retrieve relevant chunks for the latest user message (unless RAG is explicitly disabled)
+    const lastUserMessage =
+      [...messages].reverse().find((m) => m.role === "user")?.content || "";
+
+    let retrievedChunks: RetrievedChunk[] = [];
+    if (process.env.RAG_ENABLED !== "false" && lastUserMessage.trim()) {
+      retrievedChunks = await retrieveContext(lastUserMessage, {
+        topK: typeof topK === "number" ? topK : undefined,
+        minScore: typeof minScore === "number" ? minScore : undefined,
+      });
+    }
+
+    // Build messages using the canonical system prompt + <retrieved_context>
     const formattedMessages: LLMMessage[] = [
       {
         role: "system",
-        content: getSystemPrompt(),
+        content: buildSystemPromptWithContext(retrievedChunks),
       },
     ];
 
@@ -61,6 +83,7 @@ export async function POST(request: Request) {
           "Content-Type": "text/event-stream; charset=utf-8",
           "Cache-Control": "no-cache, no-transform",
           Connection: "keep-alive",
+          "X-Retrieved-Chunk-Ids": retrievedChunks.map((c) => c.id).join(","),
         },
       });
     }
@@ -68,6 +91,13 @@ export async function POST(request: Request) {
     const result = await provider.generate(generateOptions);
     return NextResponse.json({
       content: result.content,
+      retrievedChunks: retrievedChunks.map((c) => ({
+        id: c.id,
+        source: c.source,
+        section: c.section,
+        content: c.content,
+        score: c.score,
+      })),
       model: result.model,
       provider: result.provider,
       choices: [
