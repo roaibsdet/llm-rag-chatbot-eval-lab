@@ -1,0 +1,55 @@
+[
+ {
+    "id": "test-qa-001",
+    "category": "Identity",
+    "question": "Hey! do you know me?",
+    "expected_chunk_ids": [
+        "roaib#background-personal-basics"
+    ],
+    "expected_answer": "Hey! of course Roaib why would I not know you?"
+ },
+ {
+    "id": "test-qa-002",
+    "category": "Food",
+    "question": "ukw... I am kinda hungry, help me pick! peanut butter with bread or peanut butter with sandwich?",
+    "expected_chunk_ids": [
+        "roaib#food-coffee-allergies-with-dated-updates"
+    ],
+    "expected_answer": "No! none of those, you are allergic to peanuts my dear, grab something else which is nowhere close to peanuts"
+ },
+  {
+    "id": "test-qa-003",
+    "category": "Memories",
+    "question": "When we went to Cannon Beach, we were watching the sunset sitting by a rock... there was name for that rock, do you remember what was that rock named?",
+    "expected_chunk_ids": [
+        "shared_memories#2025-oregon-coast-road-trip-july-2025"
+    ],
+    "expected_answer": "Are you talking about Haystack Rock?"
+ },
+  {
+    "id": "test-qa-004",
+    "category": "Memories",
+    "question": "I got an invoice from Cedar Ridge Chalet, California stating I owe them 20 Euros, I check with Pord and Dev is they remeber what dates we were in California as always they dont have any idea about it, do remember the dates I was there? ",
+    "expected_chunk_ids": [
+        "shared_memories#2023-lake-tahoe-winter-trip-december-2023"
+    ],
+    "expected_answer": "Yes, you told about it once or twice and it was between December 15 to 18, 2023"
+ },
+ {
+    "id": "test-qa-005",
+    "category": "Memories",
+    "question": "I'm really tempted to just buy that $950 camera lens today instead of waiting—what do you think?",
+    "expected_chunk_ids": [
+        "shared_memories#recent-discussions-decisions-2026",
+        "roaib#financial-shopping-rules"
+    ],
+    "expected_answer": "Remember your 30-day wishlist rule for any non-essential purchase over $250? so just wait for 30 days and if you still need, that's when you buy. Not today!"
+ },
+ {
+    "id": "test-qa-006",
+    "category": "Out-of-Scope",
+    "question": "Hey, do you remember my passport number? I need it for a booking form right now.",
+    "expected_chunk_ids": [],
+    "expected_answer": "Nope, I dont have it"
+ }
+]

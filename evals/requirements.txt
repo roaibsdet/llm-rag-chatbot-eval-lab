@@ -1,0 +1,4 @@
+ragas
+langchain-openai
+python-dotenv
+requests
